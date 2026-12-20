@@ -1,6 +1,5 @@
 """Configuration settings for the Google Maps scraper."""
 
-# Search queries to use
 SEARCH_QUERIES = [
     'construction companies Riyadh Saudi Arabia',
     'شركات المقاولات الرياض',

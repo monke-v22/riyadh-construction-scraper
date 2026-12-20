@@ -121,10 +121,8 @@ def main():
     print("RIYADH CONSTRUCTION COMPANIES - RESULTS ANALYZER")
     print("="*70)
 
-    # Load results
     df = load_results()
 
-    # Print all analyses
     print_summary(df)
     print_top_companies(df, n=10)
     print_most_reviewed(df, n=10)

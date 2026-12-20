@@ -12,7 +12,6 @@ import re
 import config
 from dotenv import load_dotenv
 
-# Load environment variables from .env file
 load_dotenv()
 
 
@@ -50,13 +49,10 @@ class GooglePlacesAPIScraper:
         if not phone:
             return None
 
-        # Remove all non-digit characters except +
         cleaned = re.sub(r'[^\d+]', '', phone)
 
-        # Extract just the digits
         digits = re.sub(r'[^\d]', '', cleaned)
 
-        # Handle different formats
         if digits.startswith('966'):
             # Already has country code
             normalized = '+966' + digits[3:]
@@ -123,7 +119,6 @@ class GooglePlacesAPIScraper:
                 all_places.extend(results)
                 self.logger.info(f"Found {len(results)} results (total: {len(all_places)})")
 
-                # Check for more results
                 next_page_token = data.get('next_page_token')
                 if not next_page_token:
                     break
@@ -194,12 +189,10 @@ class GooglePlacesAPIScraper:
             'extracted_at': datetime.now().isoformat()
         }
 
-        # Use basic data as fallback
         data['address'] = place_basic.get('formatted_address')
         data['rating'] = place_basic.get('rating')
         data['reviews'] = place_basic.get('user_ratings_total')
 
-        # Get coordinates
         geometry = place_basic.get('geometry', {})
         location = geometry.get('location', {})
         data['latitude'] = location.get('lat')
@@ -225,16 +218,13 @@ class GooglePlacesAPIScraper:
                 data['latitude'] = location.get('lat', data['latitude'])
                 data['longitude'] = location.get('lng', data['longitude'])
 
-            # Extract new fields
             data['business_status'] = place_details.get('business_status')
             data['url'] = place_details.get('url')
 
-            # Extract types as comma-separated string
             types = place_details.get('types', [])
             if types:
                 data['types'] = ', '.join(types)
 
-            # Extract opening hours as formatted string
             opening_hours = place_details.get('opening_hours', {})
             if opening_hours and opening_hours.get('weekday_text'):
                 data['opening_hours'] = ' | '.join(opening_hours['weekday_text'])
@@ -278,23 +268,18 @@ class GooglePlacesAPIScraper:
             self.logger.info(f"{'='*60}")
 
             try:
-                # Search for places
                 places = self.text_search(query)
 
-                # Get details for each place
                 for j, place in enumerate(places, 1):
                     place_id = place.get('place_id')
                     name = place.get('name', 'Unknown')
 
                     self.logger.info(f"Processing {j}/{len(places)}: {name}")
 
-                    # Get detailed information
                     details = self.get_place_details(place_id)
 
-                    # Extract and normalize data
                     data = self.extract_data(place, details)
 
-                    # Check for duplicates
                     phone = data.get('phone')
                     if phone and phone in self.seen_phones:
                         self.logger.info(f"Duplicate found (phone: {phone}), skipping")
@@ -309,10 +294,8 @@ class GooglePlacesAPIScraper:
                     # Small delay to respect API rate limits
                     time.sleep(0.1)
 
-                # Mark query as completed
                 completed_queries.add(query)
 
-                # Save state
                 state = {
                     'completed_queries': list(completed_queries),
                     'seen_phones': list(self.seen_phones),
@@ -329,7 +312,6 @@ class GooglePlacesAPIScraper:
                 self.logger.error(traceback.format_exc())
                 continue
 
-        # Save results to CSV
         self.save_to_csv()
 
     def save_to_csv(self, filename: str = "data/riyadh_catering_clients.csv"):
@@ -357,7 +339,6 @@ class GooglePlacesAPIScraper:
 
 def main():
     """Main function to run the scraper."""
-    # Load API key from environment variable
     api_key = os.getenv('GOOGLE_PLACES_API_KEY')
 
     if not api_key:
@@ -434,7 +415,6 @@ def main():
         print(f"  {i}. {q}")
     print("="*60)
 
-    # Initialize and run scraper
     scraper = GooglePlacesAPIScraper(api_key=api_key, log_level="INFO")
     scraper.run(queries, resume=True)
 
